@@ -14,6 +14,7 @@ import {
   Database,
   Home,
   FileBarChart,
+  Layers,
 } from "lucide-react";
 import { toast } from "sonner";
 import type { ReactNode } from "react";
@@ -25,6 +26,7 @@ const nav = [
   { to: "/groups", label: "קבוצות", icon: UsersRound },
   { to: "/exercises", label: "תרגילים", icon: BookOpen },
   { to: "/workouts", label: "תוכניות אימון", icon: ListChecks },
+  { to: "/workout-series", label: "סדרות אימונים", icon: Layers },
   { to: "/students", label: "חניכים", icon: Users },
   { to: "/payments", label: "תשלומים", icon: Wallet },
   { to: "/reports", label: "דוחות נוכחות", icon: FileBarChart },

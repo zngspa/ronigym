@@ -15,6 +15,13 @@
       "when": 1792452581076,
       "tag": "0001_group_default_lesson_time",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798739886086,
+      "tag": "0002_workout_sets_and_series",
+      "breakpoints": true
     }
   ]
 }

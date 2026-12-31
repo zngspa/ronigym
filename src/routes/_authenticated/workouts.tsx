@@ -35,7 +35,7 @@ function WorkoutsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("workout_plans")
-        .select("*, workout_plan_items(id, duration_seconds, rest_after_seconds)")
+        .select("*, workout_plan_items(id, duration_seconds, rest_after_seconds, sets)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -74,9 +74,10 @@ function WorkoutsPage() {
     const items = p.workout_plan_items ?? [];
     return items.reduce((sum: number, it: any, idx: number) => {
       const dur = it.duration_seconds ?? 30;
-      const rest =
-        idx < items.length - 1 ? (it.rest_after_seconds ?? p.default_rest_seconds ?? 15) : 0;
-      return sum + dur + rest;
+      const sets = Math.max(1, Math.floor(it.sets ?? 1));
+      const rest = it.rest_after_seconds ?? p.default_rest_seconds ?? 15;
+      const restCount = Math.max(0, sets - 1) + (idx < items.length - 1 ? 1 : 0);
+      return sum + dur * sets + rest * restCount;
     }, 0);
   };
 
@@ -93,9 +94,14 @@ function WorkoutsPage() {
           <h1 className="text-2xl md:text-3xl font-bold">תוכניות אימון</h1>
           <p className="text-sm text-muted-foreground mt-1">בנה רצפי תרגילים והפעל אימון חי</p>
         </div>
-        <Button onClick={() => setOpen(true)}>
-          <Plus className="h-4 w-4 ml-1" /> תוכנית חדשה
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Link to="/workout-series">
+            <Button variant="outline">סדרות אימונים</Button>
+          </Link>
+          <Button onClick={() => setOpen(true)}>
+            <Plus className="h-4 w-4 ml-1" /> תוכנית חדשה
+          </Button>
+        </div>
       </div>
 
       {plans.length === 0 ? (

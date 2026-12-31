@@ -486,6 +486,7 @@ export type Database = {
           id: string
           position: number
           rest_after_seconds: number | null
+          sets: number
           workout_plan_id: string
         }
         ComputedFields: never
@@ -497,6 +498,7 @@ export type Database = {
           id?: string
           position?: number
           rest_after_seconds?: number | null
+          sets?: number
           workout_plan_id: string
         }
         Update: {
@@ -507,6 +509,7 @@ export type Database = {
           id?: string
           position?: number
           rest_after_seconds?: number | null
+          sets?: number
           workout_plan_id?: string
         }
         Relationships: [
@@ -556,6 +559,77 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      workout_series: {
+        Row: {
+          coach_id: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      workout_series_items: {
+        Row: {
+          coach_id: string
+          created_at: string
+          id: string
+          position: number
+          series_id: string
+          workout_plan_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coach_id: string
+          created_at?: string
+          id?: string
+          position?: number
+          series_id: string
+          workout_plan_id: string
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          id?: string
+          position?: number
+          series_id?: string
+          workout_plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workout_series_items_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "workout_series"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workout_series_items_workout_plan_id_fkey"
+            columns: ["workout_plan_id"]
+            isOneToOne: false
+            referencedRelation: "workout_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

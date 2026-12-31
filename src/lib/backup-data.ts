@@ -127,6 +127,7 @@ export async function buildBackupSheets(): Promise<BackupSheet[]> {
         סדר: it.position,
         תרגיל: it.exercises?.name ?? "",
         "משך (שנ')": it.duration_seconds ?? "",
+        סטים: it.sets ?? 1,
         "הפסקה אחרי (שנ')": it.rest_after_seconds ?? "",
       })),
     },

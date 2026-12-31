@@ -54,6 +54,7 @@ export const Route = createFileRoute("/_authenticated/workouts_/$workoutId")({
 type Row = {
   id: string;
   position: number;
+  sets: number;
   duration_seconds: number | null;
   rest_after_seconds: number | null;
   exercise: {
@@ -100,7 +101,7 @@ function SortableRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="flex items-center gap-2 p-3 border rounded-lg bg-card"
+      className="flex flex-wrap items-center gap-2 p-3 border rounded-lg bg-card"
     >
       <button
         {...attributes}
@@ -133,6 +134,16 @@ function SortableRow({
           className="h-8 w-16 text-center"
           value={row.duration_seconds ?? row.exercise.default_duration_seconds}
           onChange={(e) => onChange(row.id, { duration_seconds: Number(e.target.value) || 1 })}
+        />
+      </div>
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <Label className="text-xs text-muted-foreground">סטים</Label>
+        <Input
+          type="number"
+          min={1}
+          className="h-8 w-14 text-center"
+          value={row.sets}
+          onChange={(e) => onChange(row.id, { sets: Math.max(1, Number(e.target.value) || 1) })}
         />
       </div>
       <div className="flex items-center gap-1 flex-shrink-0">
@@ -179,7 +190,7 @@ function WorkoutBuilderPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [addCategory, setAddCategory] = useState<string>("all");
   const [editEx, setEditEx] = useState<any>(null);
-  const dirtyIds = useRef<Set<string>>(new Set());
+  const pendingPatches = useRef<Map<string, Partial<Row>>>(new Map());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { data: plan } = useQuery({
@@ -226,7 +237,7 @@ function WorkoutBuilderPage() {
   const serverSignature = useMemo(
     () =>
       JSON.stringify(
-        items.map((it: any) => [it.id, it.position, it.exercises?.name, it.exercises?.description, it.exercises?.default_duration_seconds]),
+        items.map((it: any) => [it.id, it.position, it.exercises?.name, it.exercises?.description, it.exercises?.default_duration_seconds, it.sets]),
       ),
     [items],
   );
@@ -238,6 +249,7 @@ function WorkoutBuilderPage() {
         return {
           id: it.id,
           position: it.position,
+          sets: existing ? existing.sets : (it.sets ?? 1),
           duration_seconds: existing ? existing.duration_seconds : it.duration_seconds,
           rest_after_seconds: existing ? existing.rest_after_seconds : it.rest_after_seconds,
           exercise: it.exercises,
@@ -270,21 +282,22 @@ function WorkoutBuilderPage() {
   };
 
   const scheduleSave = (id: string, patch: Partial<Row>) => {
-    dirtyIds.current.add(id);
+    pendingPatches.current.set(id, { ...pendingPatches.current.get(id), ...patch });
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
-      const ids = Array.from(dirtyIds.current);
-      dirtyIds.current.clear();
-      for (const rowId of ids) {
-        const row = rows.find((r) => r.id === rowId);
-        if (!row) continue;
-        await supabase
-          .from("workout_plan_items")
-          .update({
-            duration_seconds: row.duration_seconds,
-            rest_after_seconds: row.rest_after_seconds,
-          })
-          .eq("id", rowId);
+      const patches = Array.from(pendingPatches.current.entries());
+      pendingPatches.current.clear();
+      for (const [rowId, rowPatch] of patches) {
+        const update: {
+          duration_seconds?: number | null;
+          rest_after_seconds?: number | null;
+          sets?: number;
+        } = {};
+        if ("duration_seconds" in rowPatch) update.duration_seconds = rowPatch.duration_seconds ?? null;
+        if ("rest_after_seconds" in rowPatch) update.rest_after_seconds = rowPatch.rest_after_seconds ?? null;
+        if ("sets" in rowPatch) update.sets = Math.max(1, Math.floor(rowPatch.sets ?? 1));
+        const { error } = await supabase.from("workout_plan_items").update(update).eq("id", rowId);
+        if (error) toast.error(error.message);
       }
     }, 500);
   };
@@ -348,9 +361,10 @@ function WorkoutBuilderPage() {
   const totalSeconds = useMemo(() => {
     return rows.reduce((sum, r, idx) => {
       const dur = r.duration_seconds ?? r.exercise.default_duration_seconds;
-      const rest =
-        idx < rows.length - 1 ? (r.rest_after_seconds ?? plan?.default_rest_seconds ?? 15) : 0;
-      return sum + dur + rest;
+      const sets = Math.max(1, Math.floor(r.sets || 1));
+      const rest = r.rest_after_seconds ?? plan?.default_rest_seconds ?? 15;
+      const restCount = Math.max(0, sets - 1) + (idx < rows.length - 1 ? 1 : 0);
+      return sum + dur * sets + rest * restCount;
     }, 0);
   }, [rows, plan]);
 
@@ -367,6 +381,7 @@ function WorkoutBuilderPage() {
     video_url: r.exercise.video_url,
     durationSeconds: r.duration_seconds ?? r.exercise.default_duration_seconds,
     restAfterSeconds: r.rest_after_seconds ?? plan?.default_rest_seconds ?? 15,
+    sets: r.sets,
   }));
 
   if (isLoading || !plan) {
