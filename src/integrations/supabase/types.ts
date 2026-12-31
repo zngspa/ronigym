@@ -24,6 +24,7 @@ export type Database = {
           status: Database["public"]["Enums"]["attendance_status"]
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           created_at?: string
@@ -68,6 +69,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           color?: string | null
@@ -99,6 +101,7 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           coach_id: string
@@ -144,6 +147,7 @@ export type Database = {
           scope: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token: string
           coach_id: string
@@ -173,6 +177,7 @@ export type Database = {
           joined_at: string
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           group_id: string
@@ -215,6 +220,7 @@ export type Database = {
           schedule_notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           color?: string | null
@@ -254,6 +260,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           created_at?: string
@@ -299,6 +306,7 @@ export type Database = {
           student_id: string
           uploaded_at: string | null
         }
+        ComputedFields: never
         Insert: {
           approved?: boolean
           coach_id: string
@@ -342,6 +350,7 @@ export type Database = {
           period_start: string | null
           student_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           coach_id: string
@@ -384,6 +393,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -422,6 +432,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean | null
           address?: string | null
@@ -477,6 +488,7 @@ export type Database = {
           rest_after_seconds: number | null
           workout_plan_id: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           created_at?: string
@@ -524,6 +536,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coach_id: string
           created_at?: string
